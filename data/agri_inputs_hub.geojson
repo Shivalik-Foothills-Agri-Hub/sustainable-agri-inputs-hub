@@ -43,7 +43,8 @@
           "Local supply through FPO/CHC outlet",
           "Distributor network"
         ],
-        "contact": "+91-98140-XXXXX"
+        "contact": "+91-98140-XXXXX",
+        "ics_code": "PB-ICS-001"
       }
     },
     {

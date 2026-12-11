@@ -28,6 +28,13 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
     .card { background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #dce3de; }
     .card h3 { color: var(--primary); margin-bottom: 0.5rem; font-size: 1.05rem; }
+    .wa-section { margin-top: 2.5rem; background: #e8f5e9; padding: 1.5rem; border-radius: 8px; border: 1px solid #c8e6c9; }
+    .wa-section h2 { color: var(--primary); margin-bottom: 0.75rem; font-size: 1.25rem; }
+    .wa-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+    .wa-btn {
+      background: #1b5e20; color: #fff; padding: 0.6rem 1rem; border-radius: 6px;
+      text-decoration: none; font-weight: 600; font-size: 0.88rem;
+    }
     footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; color: #6b7280; }
   </style>
 </head>
@@ -42,30 +49,40 @@
 
   <header>
     <h1>Sustainable Agri Inputs Hub GIS</h1>
-    <p>An open, collaborative GIS portal connecting FPOs, CHCs, KVKs, SAUs, and input producers across Northern India for NPOP-aligned Natural &amp; Organic Farming.</p>
+    <p>An open, collaborative GIS portal connecting FPOs, CHCs, KVKs, SAUs, Rural Processors, and Input Producers across Northern India for NPOP-aligned Natural &amp; Organic Farming.</p>
     <a href="map.html" class="btn">Launch Agri-Inputs GIS Map &rarr;</a>
     <a href="map.html?register=true" class="btn btn-outline">+ Register Input Unit</a>
-    <a href="https://shivalik-foothills-agri-hub.github.io/map.html" target="_blank" class="btn btn-outline">Farmer Registration (Shivalik / Aravalis) &rarr;</a>
+    <a href="https://shivalik-foothills-agri-hub.github.io/map.html" target="_blank" class="btn btn-outline">Farmer Registration &rarr;</a>
   </header>
 
   <main>
-    <h2>Covered Input Categories (NPOP &amp; ICAR/SAU Referenced)</h2>
+    <h2>Covered Ecosystem Layers (NPOP, NCCD &amp; ICAR/SAU Referenced)</h2>
     <div class="grid">
       <div class="card">
-        <h3>Composts &amp; Solid Amendments</h3>
-        <p>Vermicompost, hot-composted poultry (<em>Murgi</em>) manure, NADEP compost, and non-edible de-oiled cakes (Neem, Castor).</p>
+        <h3>1. Composts &amp; Solid Amendments</h3>
+        <p>Vermicompost, hot-composted poultry (<em>Murgi</em>) manure, NADEP compost, and non-edible de-oiled cakes.</p>
       </div>
       <div class="card">
-        <h3>Natural Farming &amp; Microbials</h3>
-        <p><em>Jeevamrit</em>, <em>Beejamrit</em>, <em>Panchagavya</em>, Bio-NPKZ consortia, VAM/AMF, and Pusa Decomposer.</p>
+        <h3>2. Natural Farming &amp; Microbials</h3>
+        <p><em>Jeevamrit</em>, <em>Beejamrit</em>, Bio-NPKZ consortia, VAM/AMF, and Pusa Decomposer.</p>
       </div>
       <div class="card">
-        <h3>Biochar, Mulch &amp; Lab-Tested Ash</h3>
-        <p>Microbe-charged Biochar for Soil Organic Carbon (SOC), organic mulches, and NABL lab-tested wood/agri-waste ash.</p>
+        <h3>3. Biochar, Mulch &amp; Lab-Tested Ash</h3>
+        <p>Microbe-charged Biochar for SOC enhancement, organic mulches, and NABL lab-tested wood/agri-waste ash.</p>
       </div>
       <div class="card">
-        <h3>KVKs, SAUs &amp; ICAR Network</h3>
-        <p>Geo-mapped Krishi Vigyan Kendras, State Agricultural Universities, and ICAR institutes supporting input testing and farmer training.</p>
+        <h3>4. Processing, Logistics &amp; Value Chain</h3>
+        <p>Farmer-owned pack-houses, village aggregation hubs (PID/WID), and an interactive 7-stage Value Chain Strength Checker.</p>
+      </div>
+    </div>
+
+    <div class="wa-section">
+      <h2>💬 Join Our Active WhatsApp Communities</h2>
+      <p>Connect directly with input producers, natural/organic farmers, and local consumers:</p>
+      <div class="wa-links">
+        <a href="https://chat.whatsapp.com/IvRB6AI5pNT8wGvrj4htIN" target="_blank" class="wa-btn">Sustainable Agri Inputs Hub</a>
+        <a href="https://chat.whatsapp.com/DiC0uHorhqf2ECNJlYenwl" target="_blank" class="wa-btn">Shivalik Foothills Innovative Farmers Hub</a>
+        <a href="https://chat.whatsapp.com/HYKZbs2zPrRKy7FygGlL73" target="_blank" class="wa-btn">Shivalik Foothills Organic Farms &amp; Outlet</a>
       </div>
     </div>
   </main>

@@ -170,40 +170,6 @@
         "focus": "NPOP / PGS-India Standards, Biofertilizer & Organic Input QC",
         "url": "https://ncof.dacnet.nic.in/"
       }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          77.434,
-          23.312
-        ]
-      },
-      "properties": {
-        "name": "ICAR-Indian Institute of Soil Science (IISS)",
-        "type": "ICAR National Institute",
-        "state": "Madhya Pradesh",
-        "focus": "Biochar, Soil Organic Carbon (SOC), Composting & Nutrient Cycling",
-        "url": "https://iiss.icar.gov.in/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          75.815,
-          26.85
-        ]
-      },
-      "properties": {
-        "name": "CCS National Institute of Agricultural Marketing (NIAM)",
-        "type": "National Institute (DA&FW)",
-        "state": "Rajasthan",
-        "focus": "Agri-Input Value Chains, FPO Marketing & eNAM Capacity Building",
-        "url": "https://ccsniam.gov.in/"
-      }
     }
   ]
 }

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
 
   <style>
     :root { --primary: #1b5e20; --primary-light: #e8f5e9; --bg: #f8faf9; --border: #dce3de; --text: #1f2937; }
@@ -22,52 +23,73 @@
     .top-nav a:hover, .top-nav a.active { background: rgba(255,255,255,0.2); color: #fff; }
 
     header {
-      background: var(--primary); color: #fff; padding: 0.65rem 1.25rem;
-      display: flex; justify-content: space-between; align-items: center;
+      background: var(--primary); color: #fff; padding: 0.6rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 1000;
     }
-    header h1 { font-size: 1.1rem; font-weight: 600; }
-    header p { font-size: 0.78rem; opacity: 0.9; }
+    header h1 { font-size: 1.08rem; font-weight: 600; }
+    header p { font-size: 0.76rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 0.5rem; }
     .btn-register {
-      background: #fff; color: var(--primary); border: none; padding: 0.45rem 0.9rem;
-      border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      background: #fff; color: var(--primary); border: none; padding: 0.42rem 0.85rem;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
+    .btn-chain {
+      background: #ff8f00; color: #fff; border: none; padding: 0.42rem 0.85rem;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-chain.active { background: #e65100; box-shadow: 0 0 0 2px #fff; }
 
     .main-container { display: flex; flex: 1; position: relative; overflow: hidden; }
 
     aside {
       width: 325px; background: #fff; border-right: 1px solid var(--border);
-      padding: 0.85rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.65rem;
+      padding: 0.85rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem;
     }
     .filter-group label {
-      display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      display: block; font-size: 0.71rem; font-weight: 700; text-transform: uppercase;
       color: #4b5563; margin-bottom: 0.2rem;
     }
     .filter-group select, .filter-group input {
-      width: 100%; padding: 0.42rem; border: 1px solid var(--border);
-      border-radius: 6px; font-size: 0.83rem; background: #fff;
+      width: 100%; padding: 0.4rem; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.82rem; background: #fff;
     }
     .stats-bar {
-      background: var(--primary-light); color: var(--primary); padding: 0.5rem 0.75rem;
-      border-radius: 6px; font-size: 0.83rem; font-weight: 600; display: flex; justify-content: space-between;
+      background: var(--primary-light); color: var(--primary); padding: 0.48rem 0.7rem;
+      border-radius: 6px; font-size: 0.82rem; font-weight: 600; display: flex; justify-content: space-between;
     }
     .unit-list {
-      border-top: 1px solid var(--border); padding-top: 0.5rem;
-      display: flex; flex-direction: column; gap: 0.35rem; max-height: 180px; overflow-y: auto;
+      border-top: 1px solid var(--border); padding-top: 0.45rem;
+      display: flex; flex-direction: column; gap: 0.3rem; max-height: 150px; overflow-y: auto;
     }
     .unit-item {
-      padding: 0.4rem 0.5rem; border: 1px solid #e5e7eb; border-radius: 5px;
-      font-size: 0.78rem; cursor: pointer; background: #fafafa;
+      padding: 0.38rem 0.5rem; border: 1px solid #e5e7eb; border-radius: 5px;
+      font-size: 0.77rem; cursor: pointer; background: #fafafa;
     }
     .unit-item:hover { background: var(--primary-light); border-color: var(--primary); }
-    .legend { border-top: 1px solid var(--border); padding-top: 0.6rem; font-size: 0.78rem; }
-    .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .legend { border-top: 1px solid var(--border); padding-top: 0.5rem; font-size: 0.76rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.25rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .dot-permitted { background: #2e7d32; }
     .dot-restricted { background: #ed6c02; }
     .dot-inst { background: #1565c0; }
+    .dot-proc { background: #6a1b9a; }
+    .dot-log { background: #00838f; }
 
     #map { flex: 1; height: 100%; }
+
+    /* Value Chain Checker Floating Panel */
+    #chain-panel {
+      display: none; position: absolute; bottom: 15px; left: 340px; z-index: 1050;
+      background: #fff; border: 2px solid #ff8f00; border-radius: 8px; padding: 0.85rem;
+      width: 340px; max-width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); font-size: 0.82rem;
+    }
+    #chain-panel.open { display: block; }
+    #chain-panel h3 { color: #e65100; font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+    .chain-score-box {
+      background: #fff3e0; padding: 0.5rem; border-radius: 6px; margin: 0.4rem 0;
+      font-weight: 700; color: #e65100; text-align: center;
+    }
 
     /* Slide-over Registration Drawer */
     #reg-drawer {
@@ -82,7 +104,7 @@
     }
     .drawer-header h2 { font-size: 1rem; }
     .close-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--primary); font-weight: bold; }
-    .drawer-body { padding: 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.7rem; }
+    .drawer-body { padding: 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.65rem; }
     .form-field label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.2rem; }
     .form-field input, .form-field select, .form-field textarea {
       width: 100%; padding: 0.42rem; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.83rem;
@@ -104,21 +126,21 @@
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Popup & Lab Report Preview */
-    .popup-card { font-size: 0.82rem; line-height: 1.4; max-width: 300px; }
-    .popup-card h3 { font-size: 0.96rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .popup-card { font-size: 0.81rem; line-height: 1.4; max-width: 300px; }
+    .popup-card h3 { font-size: 0.95rem; color: var(--primary); margin-bottom: 0.25rem; }
     .badge { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.35rem; }
     .badge-permitted { background: #e8f5e9; color: #2e7d32; }
     .badge-restricted { background: #fff3e0; color: #e65100; }
     .badge-inst { background: #e3f2fd; color: #1565c0; }
+    .badge-proc { background: #f3e5f5; color: #6a1b9a; }
+    .badge-log { background: #e0f7fa; color: #00838f; }
     .popup-row { margin-top: 0.25rem; }
     .report-link {
       display: inline-block; margin: 2px 4px 2px 0; padding: 2px 6px;
-      background: #e3f2fd; color: #1565c0; border-radius: 4px; font-size: 0.74rem;
+      background: #e3f2fd; color: #1565c0; border-radius: 4px; font-size: 0.73rem;
       text-decoration: none; font-weight: 600; cursor: pointer;
     }
-    .report-link:hover { background: #bbdefb; }
 
-    /* Lab Report Quick-Preview Modal */
     #preview-modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.65); z-index: 2000; align-items: center; justify-content: center;
@@ -137,7 +159,8 @@
 
     @media (max-width: 768px) {
       .main-container { flex-direction: column; }
-      aside { width: 100%; max-height: 38vh; border-right: none; border-bottom: 1px solid var(--border); }
+      aside { width: 100%; max-height: 36vh; border-right: none; border-bottom: 1px solid var(--border); }
+      #chain-panel { left: 10px; bottom: 10px; }
     }
   </style>
 </head>
@@ -153,9 +176,12 @@
   <header>
     <div>
       <h1>Sustainable Agri Inputs Hub GIS</h1>
-      <p>Northern India &bull; NPOP, FCO &amp; ICAR/SAU Referenced</p>
+      <p>Northern India &bull; NPOP, FCO, NCCD &amp; ICAR/SAU Referenced</p>
     </div>
-    <button class="btn-register" onclick="openDrawer()">+ Register Unit</button>
+    <div class="header-actions">
+      <button class="btn-chain" id="chain-toggle-btn" onclick="toggleChainMode()">🔗 Check Value Chain</button>
+      <button class="btn-register" onclick="openDrawer()">+ Register Unit</button>
+    </div>
   </header>
 
   <div class="main-container">
@@ -193,9 +219,7 @@
 
       <div class="filter-group">
         <label for="district-filter">District / Location</label>
-        <select id="district-filter">
-          <option value="ALL">All Districts</option>
-        </select>
+        <select id="district-filter"><option value="ALL">All Districts</option></select>
       </div>
 
       <div class="filter-group">
@@ -239,19 +263,37 @@
       <div class="unit-list" id="unit-list"></div>
 
       <div class="legend">
-        <strong>Map Legend</strong>
+        <strong>Map Legend (5 Layers)</strong>
         <div class="legend-item"><span class="dot dot-permitted"></span> Permitted Input Unit</div>
         <div class="legend-item"><span class="dot dot-restricted"></span> Restricted / Lab-Tested Unit</div>
         <div class="legend-item"><span class="dot dot-inst"></span> KVK / SAU / ICAR Institution</div>
+        <div class="legend-item"><span class="dot dot-proc"></span> Processing &amp; Pack-House</div>
+        <div class="legend-item"><span class="dot dot-log"></span> Logistics &amp; Aggregation Hub</div>
+      </div>
+
+      <div style="font-size:0.72rem; color:#64748b; border-top:1px solid #dce3de; padding-top:0.5rem; line-height:1.35;">
+        <strong>Disclaimer:</strong> This GIS portal is an open traceability and discovery tool. Data is self-reported and subject to automated PII redaction. Buyers should independently verify NPOP/FCO/NABL credentials before commercial transactions.
       </div>
     </aside>
 
     <div id="map"></div>
 
+    <!-- Value Chain Link & Strength Checker Panel -->
+    <div id="chain-panel">
+      <h3>
+        <span>🔗 Value Chain Strength Checker</span>
+        <button onclick="toggleChainMode()" style="border:none;background:none;cursor:pointer;font-weight:bold;">&times;</button>
+      </h3>
+      <p style="font-size:0.76rem; color:#4b5563;">Click pins on the map in sequence (e.g., Input Unit &rarr; Processing &rarr; Logistics) to calculate exact road distance &amp; chain strength.</p>
+      <div id="chain-nodes" style="margin:0.4rem 0; font-size:0.77rem;">No pins selected yet.</div>
+      <div class="chain-score-box" id="chain-score">Select 2+ pins to evaluate</div>
+      <button onclick="clearChain()" style="width:100%;padding:0.35rem;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;cursor:pointer;font-size:0.78rem;">Reset Route</button>
+    </div>
+
     <!-- Interactive Registration Drawer -->
     <div id="reg-drawer">
       <div class="drawer-header">
-        <h2>Register Agri-Input Unit</h2>
+        <h2>Register Unit / Hub</h2>
         <button class="close-btn" onclick="closeDrawer()">&times;</button>
       </div>
       <form id="reg-form" class="drawer-body">
@@ -270,7 +312,8 @@
             <option value="CHC (Custom Hiring Centre)">CHC (Custom Hiring Centre)</option>
             <option value="Private Agri-Biotech / Input Manufacturer">Private Agri-Biotech / Input Manufacturer</option>
             <option value="Rural Enterprise / SHG">Rural Enterprise / SHG</option>
-            <option value="Processing Unit / Lab">Processing Unit / Lab</option>
+            <option value="Processing Unit / Pack-House">Processing Unit / Pack-House</option>
+            <option value="Logistics / Aggregation Hub">Logistics / Aggregation Hub</option>
           </select>
         </div>
         <div class="form-field">
@@ -305,7 +348,7 @@
           </div>
         </div>
 
-        <div class="form-field"><label>Specific Inputs Produced *</label><textarea id="f-inputs" rows="2" placeholder="e.g., Vermicompost, Microbe-charged Biochar..." required></textarea></div>
+        <div class="form-field"><label>Specific Inputs / Services *</label><textarea id="f-inputs" rows="2" placeholder="e.g., Vermicompost, Microbe-charged Biochar..." required></textarea></div>
         <div class="form-field">
           <label>NPOP Compliance Status *</label>
           <select id="f-npop" required>
@@ -315,8 +358,8 @@
         </div>
         <div class="form-field"><label>Certifications</label><input type="text" id="f-certs" placeholder="e.g., NPOP Attestation, PGS-India" /></div>
         <div class="form-field"><label>Licensing / Lab Test Ref</label><input type="text" id="f-license" placeholder="FCO Reg No. / NABL Ash Lab Report" /></div>
-        <div class="form-field"><label>Upload Lab Test Reports (Multiple PDF/Images)</label><input type="file" id="f-reports" multiple accept=".pdf,.png,.jpg,.jpeg" /></div>
-        <div class="form-field"><label>Annual Production Capacity *</label><input type="text" id="f-capacity" placeholder="e.g., 500 MT/yr Compost" required /></div>
+        <div class="form-field"><label>Upload Lab Test Reports (Multiple PDF/Images, max 5MB)</label><input type="file" id="f-reports" multiple accept=".pdf,.png,.jpg,.jpeg" /></div>
+        <div class="form-field"><label>Annual Production / Handling Capacity *</label><input type="text" id="f-capacity" placeholder="e.g., 500 MT/yr Compost" required /></div>
         <div class="form-field">
           <label>Market Channels *</label>
           <div class="checkbox-grid" id="f-channels">
@@ -338,6 +381,13 @@
         <div class="form-field"><label>Contact Phone Number *</label><input type="tel" id="f-phone" required /></div>
         <div class="form-field"><label>Email Address</label><input type="email" id="f-email" placeholder="Optional" /></div>
 
+        <div class="form-field" style="background:#f1f5f9; padding:0.6rem; border-radius:6px; font-size:0.75rem; color:#334155;">
+          <label style="display:flex; align-items:flex-start; gap:0.45rem; font-weight:normal; cursor:pointer;">
+            <input type="checkbox" id="f-consent" required style="width:auto; margin-top:0.2rem;" />
+            <span><strong>Public Listing &amp; Privacy Consent:</strong> I consent to publishing my unit/farm details, GPS pin, and business contact on the public Shivalik Foothills GIS Map. I confirm uploaded reports do not contain personal IDs (Aadhaar, PAN, bank details), and understand any detected identifiers will be automatically redacted.</span>
+          </label>
+        </div>
+
         <button type="submit" class="submit-btn" id="submit-btn">Submit Unit for Verification</button>
       </form>
     </div>
@@ -347,7 +397,7 @@
   <div id="preview-modal">
     <div class="modal-content">
       <div class="modal-header">
-        <span>Lab Test Report Preview</span>
+        <span>Lab Test Report Preview (Sanitized)</span>
         <button class="close-btn" style="color:#fff;" onclick="closePreview()">&times;</button>
       </div>
       <div class="modal-body">
@@ -358,17 +408,13 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxjUaZbwlVu-XCBDXj9Jb8PnRcCXEpv81yWVXz1skI_Au4WP7tFSyCt9OxSxTScI_AE/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxC-ECFSuOz6EO5WMxQb0UMNe6uMa8KKz0XSKvNT_pcBXSMje_hQZw-nWR0qcHU16HD/exec";
 
-    // Base Maps: Street & High-Resolution Satellite Imagery
-    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
-    });
-    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
-    });
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' });
     const labelsLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}');
     const hybridLayer = L.layerGroup([satelliteLayer, labelsLayer]);
 
@@ -376,39 +422,60 @@
 
     const markersLayer = L.markerClusterGroup();
     const institutionsLayer = L.layerGroup();
+    const processingLayer = L.layerGroup();
+    const logisticsLayer = L.layerGroup();
+
     map.addLayer(markersLayer);
     map.addLayer(institutionsLayer);
+    map.addLayer(processingLayer);
+    map.addLayer(logisticsLayer);
 
     L.control.layers(
       { "Street Map (OSM)": osmLayer, "High-Res Satellite": satelliteLayer, "Satellite + Labels": hybridLayer },
-      { "Agri-Input Units": markersLayer, "KVKs, SAUs & ICAR": institutionsLayer }
+      {
+        "1. Agri-Input Units": markersLayer,
+        "2. KVKs, SAUs & ICAR": institutionsLayer,
+        "3. Processing & Pack-Houses": processingLayer,
+        "4. Logistics & Aggregation": logisticsLayer
+      }
     ).addTo(map);
 
     let allFeatures = [];
 
-    // Load KVKs, SAUs & ICAR Institutions
-    fetch('data/institutions.geojson')
-      .then(res => res.json())
-      .then(data => {
-        L.geoJSON(data, {
-          pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-            radius: 7, fillColor: '#1565c0', color: '#fff', weight: 2, fillOpacity: 0.9
-          }),
-          onEachFeature: (f, l) => {
-            const p = f.properties;
-            l.bindPopup(`
-              <div class="popup-card">
-                <h3>${p.name}</h3>
-                <span class="badge badge-inst">${p.type}</span>
-                <div class="popup-row"><strong>State:</strong> ${p.state}</div>
-                <div class="popup-row"><strong>Agri-Input Focus:</strong> ${p.focus}</div>
-                <div class="popup-row"><a href="${p.url}" target="_blank" style="color:#1565c0; font-weight:600;">Visit Official Portal &rarr;</a></div>
-              </div>
-            `);
-          }
-        }).addTo(institutionsLayer);
-      })
-      .catch(err => console.warn('Could not load institutions:', err));
+    // Load KVKs, SAUs & ICAR
+    fetch('data/institutions.geojson').then(r => r.json()).then(data => {
+      L.geoJSON(data, {
+        pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 7, fillColor: '#1565c0', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge badge-inst">${p.type}</span><div class="popup-row"><strong>State:</strong> ${p.state}</div><div class="popup-row"><strong>Focus:</strong> ${p.focus}</div><div class="popup-row"><a href="${p.url}" target="_blank" style="color:#1565c0;font-weight:600;">Official Portal &rarr;</a></div></div>`);
+        }
+      }).addTo(institutionsLayer);
+    }).catch(() => {});
+
+    // Load Processing & Pack-Houses
+    fetch('data/processing_packhouses.geojson').then(r => r.json()).then(data => {
+      L.geoJSON(data, {
+        pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 8, fillColor: '#6a1b9a', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge badge-proc">${p.facility_type}</span><div class="popup-row"><strong>Capacity:</strong> ${p.handling_capacity_mt_day}</div><div class="popup-row"><strong>WID:</strong> ${p.wid_code}</div><div class="popup-row"><strong>Contact:</strong> ${p.contact}</div></div>`);
+          l.on('click', () => { if (chainMode) addChainNode(p.name, l.getLatLng()); });
+        }
+      }).addTo(processingLayer);
+    }).catch(() => {});
+
+    // Load Logistics & Aggregation
+    fetch('data/logistics_aggregation.geojson').then(r => r.json()).then(data => {
+      L.geoJSON(data, {
+        pointToLayer: (f, latlng) => L.circleMarker(latlng, { radius: 8, fillColor: '#00838f', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge badge-log">${p.hub_type}</span><div class="popup-row"><strong>Vehicles:</strong> ${p.vehicle_capacity}</div><div class="popup-row"><strong>Contact:</strong> ${p.contact}</div></div>`);
+          l.on('click', () => { if (chainMode) addChainNode(p.name, l.getLatLng()); });
+        }
+      }).addTo(logisticsLayer);
+    }).catch(() => {});
 
     // Load Agri-Input Units
     async function loadAllData() {
@@ -416,20 +483,19 @@
         const seedRes = await fetch('data/agri_inputs_hub.geojson');
         const seedData = await seedRes.json();
         allFeatures = seedData.features || [];
-      } catch (err) { console.error('Error loading seed GeoJSON:', err); }
+      } catch (err) {}
 
       if (!APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
         try {
           const liveRes = await fetch(APPS_SCRIPT_URL);
           const liveData = await liveRes.json();
           if (liveData && liveData.features) allFeatures = allFeatures.concat(liveData.features);
-        } catch (err) { console.warn('Could not load live Google Sheets data:', err); }
+        } catch (err) {}
       }
 
       populateDistrictFilter(allFeatures);
       applyFilters();
     }
-
     loadAllData();
 
     function populateDistrictFilter(features) {
@@ -462,10 +528,8 @@
       const isRestricted = p.npop_compliance.toLowerCase().includes('restricted');
       let reportsHtml = '';
       if (p.lab_reports && p.lab_reports.length > 0) {
-        reportsHtml = `<div class="popup-row"><strong>Lab Reports:</strong><br/>` +
-          p.lab_reports.map((url, idx) =>
-            `<span class="report-link" onmouseover="openPreview('${url}')" onclick="openPreview('${url}')">📄 Report ${idx + 1} (Preview)</span>`
-          ).join('') + `</div>`;
+        reportsHtml = `<div class="popup-row"><strong>Sanitized Lab Reports:</strong><br/>` +
+          p.lab_reports.map((url, idx) => `<span class="report-link" onclick="openPreview('${url}')">📄 Report ${idx + 1}</span>`).join('') + `</div>`;
       }
       return `
         <div class="popup-card">
@@ -473,14 +537,9 @@
           <span class="badge ${isRestricted ? 'badge-restricted' : 'badge-permitted'}">${p.npop_compliance}</span>
           <div class="popup-row"><strong>Type:</strong> ${p.stakeholder_type}</div>
           <div class="popup-row"><strong>Location:</strong> ${p.address}, ${p.state}</div>
-          <div class="popup-row"><strong>FPO/CHC:</strong> ${p.fpo_chc_association || 'Independent'}</div>
           <div class="popup-row"><strong>Inputs:</strong> ${p.specific_inputs.join(', ')}</div>
           <div class="popup-row"><strong>Capacity:</strong> ${p.production_capacity}</div>
-          ${p.operational_area ? `<div class="popup-row"><strong>Coverage:</strong> ${p.operational_area}</div>` : ""}
-          <div class="popup-row"><strong>Certifications:</strong> ${p.certifications.join(', ')}</div>
-          <div class="popup-row"><strong>Licensing:</strong> ${p.licensing.join(', ')}</div>
           ${reportsHtml}
-          <div class="popup-row"><strong>Channels:</strong> ${p.market_channels.join(', ')}</div>
           <div class="popup-row"><strong>Contact:</strong> ${p.contact}</div>
         </div>`;
     }
@@ -488,27 +547,21 @@
     function renderMarkers(features) {
       markersLayer.clearLayers();
       document.getElementById('unit-count').textContent = features.length;
-
       const listEl = document.getElementById('unit-list');
       listEl.innerHTML = '';
 
       const geoJsonLayer = L.geoJSON({ type: 'FeatureCollection', features }, {
         pointToLayer: (f, latlng) => {
           const isRestricted = f.properties.npop_compliance.toLowerCase().includes('restricted');
-          return L.circleMarker(latlng, {
-            radius: 8, fillColor: isRestricted ? '#ed6c02' : '#2e7d32',
-            color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.9
-          });
+          return L.circleMarker(latlng, { radius: 8, fillColor: isRestricted ? '#ed6c02' : '#2e7d32', color: '#fff', weight: 2, fillOpacity: 0.9 });
         },
         onEachFeature: (f, l) => {
           l.bindPopup(buildPopup(f.properties));
+          l.on('click', () => { if (chainMode) addChainNode(f.properties.name, l.getLatLng()); });
           const item = document.createElement('div');
           item.className = 'unit-item';
           item.innerHTML = `<strong>${f.properties.name}</strong><br/><span style="color:#6b7280">${f.properties.state} &bull; ${f.properties.stakeholder_type}</span>`;
-          item.onclick = () => {
-            map.setView(l.getLatLng(), 12);
-            l.openPopup();
-          };
+          item.onclick = () => { map.setView(l.getLatLng(), 12); l.openPopup(); };
           listEl.appendChild(item);
         }
       });
@@ -526,9 +579,7 @@
 
       let filtered = allFeatures.filter(f => {
         const p = f.properties;
-        const matchSearch = !search || p.name.toLowerCase().includes(search) ||
-          p.address.toLowerCase().includes(search) ||
-          p.specific_inputs.some(i => i.toLowerCase().includes(search));
+        const matchSearch = !search || p.name.toLowerCase().includes(search) || p.address.toLowerCase().includes(search) || p.specific_inputs.some(i => i.toLowerCase().includes(search));
         return matchSearch &&
           (state === 'ALL' || p.state === state) &&
           (district === 'ALL' || p.address.includes(district)) &&
@@ -538,40 +589,68 @@
       });
 
       filtered.sort((a, b) => {
-        const pa = a.properties, pb = b.properties;
-        if (sortBy === 'state') return pa.state.localeCompare(pb.state);
-        if (sortBy === 'type') return pa.stakeholder_type.localeCompare(pb.stakeholder_type);
-        return pa.name.localeCompare(pb.name);
+        if (sortBy === 'state') return a.properties.state.localeCompare(b.properties.state);
+        if (sortBy === 'type') return a.properties.stakeholder_type.localeCompare(b.properties.stakeholder_type);
+        return a.properties.name.localeCompare(b.properties.name);
       });
-
       renderMarkers(filtered);
     }
 
     ['sort-select', 'search-input', 'state-filter', 'district-filter', 'stakeholder-filter', 'category-filter', 'npop-filter']
       .forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
 
-    // Drawer & Pin-Drop Logic
-    let drawerOpen = false;
-    let userPin = null;
+    // Value Chain Link & Strength Checker Logic
+    let chainMode = false;
+    let chainWaypoints = [];
+    let routingControl = null;
 
-    function openDrawer() {
-      drawerOpen = true;
-      document.getElementById('reg-drawer').classList.add('open');
-      map.getContainer().style.cursor = 'crosshair';
+    function toggleChainMode() {
+      chainMode = !chainMode;
+      document.getElementById('chain-panel').classList.toggle('open', chainMode);
+      document.getElementById('chain-toggle-btn').classList.toggle('active', chainMode);
+      if (!chainMode) clearChain();
     }
-    function closeDrawer() {
-      drawerOpen = false;
-      document.getElementById('reg-drawer').classList.remove('open');
-      map.getContainer().style.cursor = '';
-      if (userPin) { map.removeLayer(userPin); userPin = null; }
+
+    function addChainNode(name, latlng) {
+      chainWaypoints.push({ name, latlng });
+      document.getElementById('chain-nodes').innerHTML = chainWaypoints.map((n, i) => `${i+1}. ${n.name}`).join('<br/>');
+      if (chainWaypoints.length >= 2) {
+        if (routingControl) map.removeControl(routingControl);
+        routingControl = L.Routing.control({
+          waypoints: chainWaypoints.map(w => w.latlng),
+          routeWhileDragging: false,
+          show: false,
+          createMarker: () => null
+        }).on('routesfound', function(e) {
+          const distKm = (e.routes[0].summary.totalDistance / 1000).toFixed(1);
+          let tier = "Distant / National";
+          let pts = 10;
+          if (distKm <= 10) { tier = "Hyperlocal (0-10 km)"; pts = 25; }
+          else if (distKm <= 40) { tier = "Local Cluster (10-40 km)"; pts = 22; }
+          else if (distKm <= 300) { tier = "Regional (40-300 km)"; pts = 16; }
+
+          const linkPts = Math.min(30, chainWaypoints.length * 10);
+          const totalScore = Math.min(100, linkPts + pts + 35);
+          document.getElementById('chain-score').innerHTML = `Road Distance: ${distKm} km (${tier})<br/>Chain Strength: ${totalScore}/100`;
+        }).addTo(map);
+      }
     }
+
+    function clearChain() {
+      chainWaypoints = [];
+      if (routingControl) { map.removeControl(routingControl); routingControl = null; }
+      document.getElementById('chain-nodes').innerHTML = "No pins selected yet.";
+      document.getElementById('chain-score').innerHTML = "Select 2+ pins to evaluate";
+    }
+
+    // Drawer & Pin-Drop Logic
+    let drawerOpen = false, userPin = null;
+    function openDrawer() { drawerOpen = true; document.getElementById('reg-drawer').classList.add('open'); map.getContainer().style.cursor = 'crosshair'; }
+    function closeDrawer() { drawerOpen = false; document.getElementById('reg-drawer').classList.remove('open'); map.getContainer().style.cursor = ''; if (userPin) { map.removeLayer(userPin); userPin = null; } }
     function setPin(lat, lng) {
       const fLat = parseFloat(lat).toFixed(5), fLng = parseFloat(lng).toFixed(5);
-      document.getElementById('f-lat').value = fLat;
-      document.getElementById('f-lng').value = fLng;
-      document.getElementById('pin-status').innerHTML = `✅ <strong>Location Pinned:</strong> (${fLat}, ${fLng}) — <em>Drag pin to adjust</em>`;
-      document.getElementById('pin-status').style.background = '#e8f5e9';
-      document.getElementById('pin-status').style.color = '#2e7d32';
+      document.getElementById('f-lat').value = fLat; document.getElementById('f-lng').value = fLng;
+      document.getElementById('pin-status').innerHTML = `✅ <strong>Pinned:</strong> (${fLat}, ${fLng})`;
       if (userPin) map.removeLayer(userPin);
       userPin = L.marker([fLat, fLng], { draggable: true }).addTo(map);
       userPin.on('dragend', ev => setPin(ev.target.getLatLng().lat, ev.target.getLatLng().lng));
@@ -580,7 +659,7 @@
       if (!navigator.geolocation) return alert("Geolocation not supported.");
       navigator.geolocation.getCurrentPosition(
         pos => { setPin(pos.coords.latitude, pos.coords.longitude); map.setView([pos.coords.latitude, pos.coords.longitude], 13); },
-        () => alert("Unable to retrieve location. Please click directly on the map.")
+        () => alert("Unable to retrieve location. Please click on the map.")
       );
     }
     map.on('click', e => { if (drawerOpen) setPin(e.latlng.lat, e.latlng.lng); });
@@ -588,12 +667,9 @@
 
     function readFilesAsBase64(files) {
       return Promise.all(Array.from(files).map(file => new Promise((resolve, reject) => {
+        if (file.size > 5 * 1024 * 1024) return reject("File exceeds 5MB limit: " + file.name);
         const reader = new FileReader();
-        reader.onload = () => resolve({
-          name: file.name,
-          mimeType: file.type || 'application/pdf',
-          base64: reader.result.split(',')[1]
-        });
+        reader.onload = () => resolve({ name: file.name, mimeType: file.type || 'application/pdf', base64: reader.result.split(',')[1] });
         reader.onerror = reject;
         reader.readAsDataURL(file);
       })));
@@ -605,45 +681,47 @@
       if (APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) return alert("Please paste your Google Apps Script URL into map.html first.");
 
       const btn = document.getElementById('submit-btn');
-      btn.disabled = true; btn.textContent = "Uploading & Submitting...";
+      btn.disabled = true; btn.textContent = "Sanitizing & Submitting...";
 
-      const getChecked = id => Array.from(document.querySelectorAll(`#${id} input:checked`)).map(c => c.value).join(', ');
-      const files = document.getElementById('f-reports').files;
-      const reports = files.length ? await readFilesAsBase64(files) : [];
+      try {
+        const getChecked = id => Array.from(document.querySelectorAll(`#${id} input:checked`)).map(c => c.value).join(', ');
+        const files = document.getElementById('f-reports').files;
+        const reports = files.length ? await readFilesAsBase64(files) : [];
 
-      const payload = {
-        name: document.getElementById('f-name').value,
-        stakeholder_type: document.getElementById('f-type').value,
-        state: document.getElementById('f-state').value,
-        address: document.getElementById('f-address').value,
-        lat: document.getElementById('f-lat').value,
-        lng: document.getElementById('f-lng').value,
-        fpo_chc: document.getElementById('f-fpo').value,
-        categories: getChecked('f-categories'),
-        specific_inputs: document.getElementById('f-inputs').value,
-        npop_compliance: document.getElementById('f-npop').value,
-        certifications: document.getElementById('f-certs').value,
-        licensing: document.getElementById('f-license').value,
-        capacity: document.getElementById('f-capacity').value,
-        operational_area: document.getElementById('f-area').value,
-        channels: getChecked('f-channels'),
-        phone: document.getElementById('f-phone').value,
-        email: document.getElementById('f-email').value,
-        reports: reports
-      };
+        const payload = {
+          name: document.getElementById('f-name').value,
+          stakeholder_type: document.getElementById('f-type').value,
+          state: document.getElementById('f-state').value,
+          address: document.getElementById('f-address').value,
+          lat: document.getElementById('f-lat').value,
+          lng: document.getElementById('f-lng').value,
+          fpo_chc: document.getElementById('f-fpo').value,
+          categories: getChecked('f-categories'),
+          specific_inputs: document.getElementById('f-inputs').value,
+          npop_compliance: document.getElementById('f-npop').value,
+          certifications: document.getElementById('f-certs').value,
+          licensing: document.getElementById('f-license').value,
+          capacity: document.getElementById('f-capacity').value,
+          operational_area: document.getElementById('f-area').value,
+          channels: getChecked('f-channels'),
+          phone: document.getElementById('f-phone').value,
+          email: document.getElementById('f-email').value,
+          reports: reports
+        };
 
-      fetch(APPS_SCRIPT_URL, {
-        method: 'POST', mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      .then(() => {
-        alert("Thank you! Your unit and lab reports have been submitted for verification.");
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        alert("Thank you! Your unit has been submitted and any uploaded reports are automatically sanitized.");
         document.getElementById('reg-form').reset();
         closeDrawer();
-      })
-      .catch(err => alert("Submission error: " + err))
-      .finally(() => { btn.disabled = false; btn.textContent = "Submit Unit for Verification"; });
+      } catch (err) {
+        alert("Submission error: " + err);
+      } finally {
+        btn.disabled = false; btn.textContent = "Submit Unit for Verification";
+      }
     });
   </script>
 </body>

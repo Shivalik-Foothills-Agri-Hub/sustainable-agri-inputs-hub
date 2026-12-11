@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.533,
+          30.966
+        ]
+      },
+      "properties": {
+        "id": "PROC-PB-001",
+        "name": "Shivalik Farmer-Owned Pack-House & Mill",
+        "facility_type": "Integrated Pack-House",
+        "state": "Punjab",
+        "address": "Khairabad, Bela Road, District Rupnagar (Ropar)",
+        "ownership": "FPO / Farmer-Owned Cluster",
+        "handling_capacity_mt_day": "16 MT/day (2 MT/hr)",
+        "capabilities": [
+          "Sorting & Grading Conveyor",
+          "Washing & Drying",
+          "Pre-cooling Chamber",
+          "Staging Cold Room",
+          "Specialised Packaging & Farm-Code Labelling"
+        ],
+        "commodities_handled": [
+          "Wheat/Grains",
+          "Turmeric/Spices",
+          "Fresh Vegetables",
+          "Fruits"
+        ],
+        "routing_channels": [
+          "Direct to Local Market / GZSN Mandi",
+          "Food Processing Unit",
+          "Cold-Supply-Chain (Distant)"
+        ],
+        "compliance_licenses": [
+          "FSSAI License",
+          "APEDA TraceNet 2.0 Processor",
+          "NPOP Certified"
+        ],
+        "wid_code": "WID-PB-RPR-001",
+        "contact": "+91-98140-XXXXX"
+      }
+    }
+  ]
+}

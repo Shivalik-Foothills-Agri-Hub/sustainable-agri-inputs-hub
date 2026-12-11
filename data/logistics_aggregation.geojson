@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.7794,
+          30.7333
+        ]
+      },
+      "properties": {
+        "id": "LOG-PB-001",
+        "name": "Kurali Village Aggregation & Reefer Hub",
+        "hub_type": "Village Aggregation Centre (PID Hub)",
+        "state": "Punjab",
+        "address": "Kurali, District SAS Nagar (Mohali)",
+        "managed_by": "FPO / PACS",
+        "services": [
+          "Quality Assaying & Grading",
+          "PID (Produce ID) Lot Tagging",
+          "Ambient Delivery Van (Local 15-km Radius)",
+          "Reefer Van (Cold-Chain)"
+        ],
+        "vehicle_capacity": "2x 1.5 MT Ambient Vans; 1x 3 MT Reefer",
+        "connected_markets": [
+          "Local CSA / Consumers",
+          "Apni Mandi",
+          "eNAM / ONDC"
+        ],
+        "contact": "+91-98140-XXXXX"
+      }
+    }
+  ]
+}
