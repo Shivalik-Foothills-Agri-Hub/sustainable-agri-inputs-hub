@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrated Sustainable Agri Value Chain GIS (ISAVC-GIS)</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --dark: #0f3d14;
+      --light: #e8f5e9;
+      --bg: #f8faf9;
+      --border: #dce3de;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; color: var(--text); background: var(--bg); overflow: hidden; }
+
+    /* Top Header & KPI Bar */
+    header {
+      background: var(--primary); color: #fff; padding: 0.65rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18); z-index: 1000;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+    header p { font-size: 0.76rem; opacity: 0.9; }
+
+    .kpi-strip { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .kpi-pill {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      padding: 0.3rem 0.65rem; border-radius: 6px; font-size: 0.75rem; text-align: center;
+    }
+    .kpi-pill strong { display: block; font-size: 0.95rem; color: #fff; }
+
+    .main-container { display: flex; flex: 1; position: relative; overflow: hidden; }
+
+    /* Dashboard Sidebar */
+    aside {
+      width: 340px; background: #fff; border-right: 1px solid var(--border);
+      padding: 0.9rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .section-title {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: #4b5563;
+      letter-spacing: 0.5px; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem;
+    }
+
+    /* Interactive Layer & Legend Cards */
+    .layer-card {
+      border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.55rem 0.65rem;
+      background: #fafafa; display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .layer-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 700; }
+    .layer-label { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .layer-actions { display: flex; gap: 0.4rem; }
+    .btn-xs {
+      font-size: 0.71rem; padding: 0.2rem 0.45rem; border-radius: 4px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; cursor: pointer; text-decoration: none; font-weight: 600;
+    }
+    .btn-xs:hover { background: var(--light); border-color: var(--primary); color: var(--primary); }
+
+    .reset-btn {
+      width: 100%; padding: 0.5rem; background: var(--light); color: var(--primary);
+      border: 1px solid var(--primary); border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .reset-btn:hover { background: var(--primary); color: #fff; }
+
+    #map { flex: 1; height: 100%; }
+
+    .popup-card { font-size: 0.81rem; line-height: 1.4; max-width: 280px; }
+    .popup-card h3 { font-size: 0.94rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .badge { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 0.3rem; }
+
+    @media (max-width: 768px) {
+      .main-container { flex-direction: column; }
+      aside { width: 100%; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Integrated Sustainable Agri Value Chain GIS (ISAVC-GIS)</h1>
+      <p>Unified Soil-to-Soul Command Dashboard &bull; Northern India &amp; Shivalik Foothills</p>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-pill"><strong id="kpi-inputs">0</strong>Input Units</div>
+      <div class="kpi-pill"><strong id="kpi-inst">0</strong>KVKs / SAUs</div>
+      <div class="kpi-pill"><strong id="kpi-proc">0</strong>Pack-Houses</div>
+      <div class="kpi-pill"><strong id="kpi-log">0</strong>Logistics Hubs</div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside>
+      <button class="reset-btn" onclick="resetView()">🌍 Zoom to Full Regional View</button>
+
+      <div class="section-title">Value Chain Layers &amp; Sub-Portals</div>
+
+      <!-- Layer 1: Agri Inputs -->
+      <div class="layer-card">
+        <div class="layer-header">
+          <label class="layer-label">
+            <input type="checkbox" checked onchange="toggleLayer(inputsLayer, this.checked)" />
+            <span class="dot" style="background:#2e7d32;"></span> 1. Agri-Input Producers
+          </label>
+        </div>
+        <div class="layer-actions">
+          <button class="btn-xs" onclick="zoomToLayer(inputsLayer)">🔍 Zoom to Cluster</button>
+          <a class="btn-xs" href="https://shivalik-foothills-agri-hub.github.io/sustainable-agri-inputs-hub/map.html" target="_blank">↗ Open Inputs Map</a>
+        </div>
+      </div>
+
+      <!-- Layer 2: KVKs & SAUs -->
+      <div class="layer-card">
+        <div class="layer-header">
+          <label class="layer-label">
+            <input type="checkbox" checked onchange="toggleLayer(instLayer, this.checked)" />
+            <span class="dot" style="background:#1565c0;"></span> 2. KVKs, SAUs &amp; ICAR
+          </label>
+        </div>
+        <div class="layer-actions">
+          <button class="btn-xs" onclick="zoomToLayer(instLayer)">🔍 Zoom to Cluster</button>
+          <a class="btn-xs" href="https://www.icar.org.in/en/krishi-vigyan-kendras" target="_blank">↗ ICAR KVK Portal</a>
+        </div>
+      </div>
+
+      <!-- Layer 3: Farmers -->
+      <div class="layer-card">
+        <div class="layer-header">
+          <label class="layer-label">
+            <input type="checkbox" checked onchange="toggleLayer(farmersLayer, this.checked)" />
+            <span class="dot" style="background:#eab308;"></span> 3. Natural &amp; Organic Farmers
+          </label>
+        </div>
+        <div class="layer-actions">
+          <a class="btn-xs" href="https://shivalik-foothills-agri-hub.github.io/map.html" target="_blank">↗ Farmer Registration</a>
+          <a class="btn-xs" href="https://shivalik-foothills-agri-hub.github.io/gis/" target="_blank">↗ Regional GIS</a>
+        </div>
+      </div>
+
+      <!-- Layer 4: Processing & Pack-Houses -->
+      <div class="layer-card">
+        <div class="layer-header">
+          <label class="layer-label">
+            <input type="checkbox" checked onchange="toggleLayer(procLayer, this.checked)" />
+            <span class="dot" style="background:#6a1b9a;"></span> 4. Processing &amp; Pack-Houses
+          </label>
+        </div>
+        <div class="layer-actions">
+          <button class="btn-xs" onclick="zoomToLayer(procLayer)">🔍 Zoom to Cluster</button>
+          <a class="btn-xs" href="https://shivalik-foothills-agri-hub.github.io/sustainable-agri-inputs-hub/map.html?register=true" target="_blank">+ Register Unit</a>
+        </div>
+      </div>
+
+      <!-- Layer 5: Logistics & Aggregation -->
+      <div class="layer-card">
+        <div class="layer-header">
+          <label class="layer-label">
+            <input type="checkbox" checked onchange="toggleLayer(logLayer, this.checked)" />
+            <span class="dot" style="background:#00838f;"></span> 5. Logistics &amp; Aggregation
+          </label>
+        </div>
+        <div class="layer-actions">
+          <button class="btn-xs" onclick="zoomToLayer(logLayer)">🔍 Zoom to Cluster</button>
+          <a class="btn-xs" href="https://shivalik-foothills-agri-hub.github.io/sustainable-agri-inputs-hub/map.html" target="_blank">🔗 Chain Checker</a>
+        </div>
+      </div>
+
+      <div class="section-title">Website &amp; Community</div>
+      <div style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.78rem;">
+        <a href="https://www.shivalikfoothills.com" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:none;">🌐 www.shivalikfoothills.com</a>
+        <a href="https://chat.whatsapp.com/IvRB6AI5pNT8wGvrj4htIN" target="_blank" style="color:#334155; text-decoration:none;">💬 Sustainable Agri Inputs Hub (WhatsApp)</a>
+        <a href="https://chat.whatsapp.com/DiC0uHorhqf2ECNJlYenwl" target="_blank" style="color:#334155; text-decoration:none;">🌱 Innovative Farmers Hub (WhatsApp)</a>
+        <a href="https://chat.whatsapp.com/HYKZbs2zPrRKy7FygGlL73" target="_blank" style="color:#334155; text-decoration:none;">🛒 Organic Farms &amp; Outlet (WhatsApp)</a>
+      </div>
+
+      <div style="font-size:0.71rem; color:#64748b; border-top:1px solid #dce3de; padding-top:0.5rem; line-height:1.35;">
+        <strong>Disclaimer:</strong> Open traceability &amp; discovery dashboard. Data is self-reported and subject to automated PII redaction. Verify NPOP/FCO/NABL credentials before commercial transactions.
+      </div>
+    </aside>
+
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <script>
+    // Configure your live Google Apps Script endpoints if available
+    const FEED_URLS = {
+      inputs_geojson: "data/agri_inputs_hub.geojson",
+      institutions_geojson: "data/institutions.geojson",
+      processing_geojson: "data/processing_packhouses.geojson",
+      logistics_geojson: "data/logistics_aggregation.geojson"
+    };
+
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' });
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' });
+    const map = L.map('map', { center: [30.3, 77.2], zoom: 6, layers: [osmLayer] });
+
+    L.control.layers({ "Street Map (OSM)": osmLayer, "High-Res Satellite": satLayer }).addTo(map);
+
+    const inputsLayer = L.markerClusterGroup().addTo(map);
+    const instLayer = L.layerGroup().addTo(map);
+    const farmersLayer = L.markerClusterGroup().addTo(map);
+    const procLayer = L.layerGroup().addTo(map);
+    const logLayer = L.layerGroup().addTo(map);
+
+    function toggleLayer(layer, show) {
+      if (show) map.addLayer(layer);
+      else map.removeLayer(layer);
+    }
+
+    function zoomToLayer(layer) {
+      if (layer.getBounds && layer.getBounds().isValid()) {
+        map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 11 });
+      }
+    }
+
+    function resetView() {
+      map.setView([30.3, 77.2], 6);
+    }
+
+    // 1. Load Agri-Input Units
+    fetch(FEED_URLS.inputs_geojson).then(r => r.json()).then(data => {
+      document.getElementById('kpi-inputs').textContent = (data.features || []).length;
+      const geo = L.geoJSON(data, {
+        pointToLayer: (f, ll) => L.circleMarker(ll, {
+          radius: 8,
+          fillColor: f.properties.npop_compliance.toLowerCase().includes('restricted') ? '#ed6c02' : '#2e7d32',
+          color: '#fff', weight: 2, fillOpacity: 0.9
+        }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge" style="background:#e8f5e9;color:#2e7d32;">${p.npop_compliance}</span><br/><strong>Location:</strong> ${p.address}, ${p.state}<br/><strong>Inputs:</strong> ${p.specific_inputs.join(', ')}<br/><strong>Contact:</strong> ${p.contact}</div>`);
+        }
+      });
+      inputsLayer.addLayer(geo);
+    }).catch(() => {});
+
+    // 2. Load KVKs, SAUs & ICAR
+    fetch(FEED_URLS.institutions_geojson).then(r => r.json()).then(data => {
+      document.getElementById('kpi-inst').textContent = (data.features || []).length;
+      L.geoJSON(data, {
+        pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, fillColor: '#1565c0', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge" style="background:#e3f2fd;color:#1565c0;">${p.type}</span><br/><strong>Focus:</strong> ${p.focus}<br/><a href="${p.url}" target="_blank">Official Portal &rarr;</a></div>`);
+        }
+      }).addTo(instLayer);
+    }).catch(() => {});
+
+    // 3. Load Processing & Pack-Houses
+    fetch(FEED_URLS.processing_geojson).then(r => r.json()).then(data => {
+      document.getElementById('kpi-proc').textContent = (data.features || []).length;
+      L.geoJSON(data, {
+        pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, fillColor: '#6a1b9a', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge" style="background:#f3e5f5;color:#6a1b9a;">${p.facility_type}</span><br/><strong>Capacity:</strong> ${p.handling_capacity_mt_day}<br/><strong>WID:</strong> ${p.wid_code}<br/><strong>Contact:</strong> ${p.contact}</div>`);
+        }
+      }).addTo(procLayer);
+    }).catch(() => {});
+
+    // 4. Load Logistics & Aggregation
+    fetch(FEED_URLS.logistics_geojson).then(r => r.json()).then(data => {
+      document.getElementById('kpi-log').textContent = (data.features || []).length;
+      L.geoJSON(data, {
+        pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, fillColor: '#00838f', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name}</h3><span class="badge" style="background:#e0f7fa;color:#00838f;">${p.hub_type}</span><br/><strong>Vehicles:</strong> ${p.vehicle_capacity}<br/><strong>Contact:</strong> ${p.contact}</div>`);
+        }
+      }).addTo(logLayer);
+    }).catch(() => {});
+
+// 5. Load Farmers (from existing gis/farmers_master.geojson)
+    fetch('gis/farmers_master.geojson').then(r => r.json()).then(data => {
+      const geo = L.geoJSON(data, {
+        pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, fillColor: '#eab308', color: '#fff', weight: 2, fillOpacity: 0.9 }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.bindPopup(`<div class="popup-card"><h3>${p.name || p.farmer_name || 'Registered Farmer'}</h3><span class="badge" style="background:#fef9c3;color:#854d0e;">Natural / Organic Farmer</span><br/>${p.village || p.address || ''}</div>`);
+        }
+      });
+      farmersLayer.addLayer(geo);
+    }).catch(() => {});
+  </script>
+</body>
+</html>
