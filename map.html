@@ -5,88 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sustainable Agri Inputs Hub GIS | Northern India</title>
 
-  <!-- Leaflet & MarkerCluster CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 
   <style>
-    :root {
-      --primary: #1b5e20;
-      --primary-light: #e8f5e9;
-      --accent: #f57c00;
-      --bg: #f8faf9;
-      --border: #dce3de;
-      --text: #1f2937;
-    }
+    :root { --primary: #1b5e20; --primary-light: #e8f5e9; --bg: #f8faf9; --border: #dce3de; --text: #1f2937; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { display: flex; flex-direction: column; height: 100vh; color: var(--text); background: var(--bg); }
+    body { display: flex; flex-direction: column; height: 100vh; color: var(--text); background: var(--bg); overflow: hidden; }
 
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-      z-index: 1000;
+      background: var(--primary); color: #fff; padding: 0.75rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15); z-index: 1000;
     }
     header h1 { font-size: 1.15rem; font-weight: 600; }
     header p { font-size: 0.8rem; opacity: 0.9; }
-    .header-actions a {
-      background: #fff;
-      color: var(--primary);
-      text-decoration: none;
-      padding: 0.4rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .btn-register {
+      background: #fff; color: var(--primary); border: none; padding: 0.45rem 0.9rem;
+      border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
 
-    .main-container { display: flex; flex: 1; overflow: hidden; }
+    .main-container { display: flex; flex: 1; position: relative; overflow: hidden; }
 
     aside {
-      width: 320px;
-      background: #fff;
-      border-right: 1px solid var(--border);
-      padding: 1rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
+      width: 310px; background: #fff; border-right: 1px solid var(--border);
+      padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
     }
     .filter-group label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #4b5563;
-      margin-bottom: 0.35rem;
+      display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      color: #4b5563; margin-bottom: 0.3rem;
     }
     .filter-group select, .filter-group input {
-      width: 100%;
-      padding: 0.5rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.88rem;
-      background: #fff;
+      width: 100%; padding: 0.48rem; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.86rem; background: #fff;
     }
     .stats-bar {
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 0.6rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
+      background: var(--primary-light); color: var(--primary); padding: 0.55rem 0.75rem;
+      border-radius: 6px; font-size: 0.85rem; font-weight: 600; display: flex; justify-content: space-between;
     }
-    .legend {
-      border-top: 1px solid var(--border);
-      padding-top: 0.75rem;
-      font-size: 0.82rem;
-    }
+    .legend { border-top: 1px solid var(--border); padding-top: 0.75rem; font-size: 0.8rem; }
     .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
     .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
     .dot-permitted { background: #2e7d32; }
@@ -94,25 +52,51 @@
 
     #map { flex: 1; height: 100%; }
 
+    /* Slide-over Registration Drawer */
+    #reg-drawer {
+      position: absolute; top: 0; right: -420px; width: 400px; max-width: 100%; height: 100%;
+      background: #fff; box-shadow: -4px 0 15px rgba(0,0,0,0.15); z-index: 1100;
+      transition: right 0.3s ease; display: flex; flex-direction: column;
+    }
+    #reg-drawer.open { right: 0; }
+    .drawer-header {
+      background: var(--primary-light); color: var(--primary); padding: 1rem;
+      display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
+    }
+    .drawer-header h2 { font-size: 1rem; }
+    .close-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--primary); font-weight: bold; }
+    .drawer-body { padding: 1rem; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+    .form-field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%; padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.85rem;
+    }
+    .pin-box {
+      background: #fff3e0; border: 1px solid #ffcc80; padding: 0.6rem; border-radius: 6px;
+      font-size: 0.82rem; color: #e65100; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .gps-btn {
+      background: #e65100; color: #fff; border: none; padding: 0.35rem 0.6rem;
+      border-radius: 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; align-self: flex-start;
+    }
+    .checkbox-grid { display: grid; grid-template-columns: 1fr; gap: 0.25rem; font-size: 0.82rem; }
+    .checkbox-grid label { font-weight: normal; display: flex; align-items: center; gap: 0.4rem; }
+    .submit-btn {
+      background: var(--primary); color: #fff; border: none; padding: 0.7rem;
+      border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 0.5rem;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     /* Popup Styling */
     .popup-card { font-size: 0.84rem; line-height: 1.45; max-width: 290px; }
     .popup-card h3 { font-size: 0.98rem; color: var(--primary); margin-bottom: 0.25rem; }
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-bottom: 0.4rem;
-    }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: 700; margin-bottom: 0.4rem; }
     .badge-permitted { background: #e8f5e9; color: #2e7d32; }
     .badge-restricted { background: #fff3e0; color: #e65100; }
     .popup-row { margin-top: 0.3rem; }
-    .popup-row strong { color: #374151; }
 
     @media (max-width: 768px) {
       .main-container { flex-direction: column; }
-      aside { width: 100%; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+      aside { width: 100%; max-height: 35vh; border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
@@ -121,30 +105,24 @@
   <header>
     <div>
       <h1>Sustainable Agri Inputs Hub GIS</h1>
-      <p>Northern India (J&K, HP, PB, HR, UK, UP, RJ) • NPOP &amp; SAU/ICAR Referenced</p>
+      <p>Northern India (J&amp;K, HP, PB, HR, UK, UP, RJ) &bull; NPOP &amp; SAU/ICAR Referenced</p>
     </div>
-    <div class="header-actions">
-      <a href="https://github.com/Shivalik-Foothills-Agri-Hub/sustainable-agri-inputs-hub/issues/new/choose" target="_blank">+ Register Unit</a>
-    </div>
+    <button class="btn-register" onclick="openDrawer()">+ Register Unit</button>
   </header>
 
   <div class="main-container">
     <aside>
-      <div class="stats-bar">
-        <span>Showing Units:</span>
-        <span id="unit-count">0</span>
-      </div>
-
+      <div class="stats-bar"><span>Showing Units:</span><span id="unit-count">0</span></div>
       <div class="filter-group">
         <label for="search-input">Search Name / Input / District</label>
         <input type="text" id="search-input" placeholder="e.g., Biochar, Jeevamrit, Ludhiana..." />
       </div>
-
       <div class="filter-group">
         <label for="state-filter">State / UT</label>
         <select id="state-filter">
           <option value="ALL">All Northern India</option>
           <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+          <option value="Ladakh">Ladakh</option>
           <option value="Himachal Pradesh">Himachal Pradesh</option>
           <option value="Punjab">Punjab</option>
           <option value="Haryana">Haryana</option>
@@ -153,7 +131,6 @@
           <option value="Rajasthan">Rajasthan</option>
         </select>
       </div>
-
       <div class="filter-group">
         <label for="category-filter">Input Category</label>
         <select id="category-filter">
@@ -165,9 +142,11 @@
           <option value="Soil Carbon & Moisture Conservation">Biochar &amp; Organic Mulch</option>
           <option value="Lab-Tested Wood & Agri-Waste Ash">Lab-Tested Wood &amp; Agri-Waste Ash</option>
           <option value="Bio-Pesticides & Botanicals">Bio-Pesticides &amp; Botanicals</option>
+          <option value="Certified Seeds">Certified Seeds</option>
+          <option value="Micro-irrigation Equipment">Micro-irrigation Equipment</option>
+          <option value="Soil Testing Services">Soil Testing Services</option>
         </select>
       </div>
-
       <div class="filter-group">
         <label for="npop-filter">NPOP Compliance Status</label>
         <select id="npop-filter">
@@ -176,7 +155,6 @@
           <option value="Restricted">Restricted / Conditional</option>
         </select>
       </div>
-
       <div class="filter-group">
         <label for="channel-filter">Market Channel</label>
         <select id="channel-filter">
@@ -187,25 +165,116 @@
           <option value="E-commerce / ONDC">E-commerce / ONDC</option>
         </select>
       </div>
-
       <div class="legend">
         <strong>NPOP Status Legend</strong>
         <div class="legend-item"><span class="dot dot-permitted"></span> Permitted (Standard Organic/Natural Use)</div>
-        <div class="legend-item"><span class="dot dot-restricted"></span> Restricted / Conditional (Requires CB Approval / Lab Test)</div>
+        <div class="legend-item"><span class="dot dot-restricted"></span> Restricted / Conditional (CB Approval / Lab Test)</div>
       </div>
     </aside>
 
     <div id="map"></div>
+
+    <!-- Interactive Registration Drawer -->
+    <div id="reg-drawer">
+      <div class="drawer-header">
+        <h2>Register Agri-Input Unit</h2>
+        <button class="close-btn" onclick="closeDrawer()">&times;</button>
+      </div>
+      <form id="reg-form" class="drawer-body">
+        <div class="pin-box" id="pin-status">
+          <div>📍 <strong>Step 1:</strong> Click anywhere on the map to drop your unit's location pin.</div>
+          <button type="button" class="gps-btn" onclick="useMyLocation()">Use My Current GPS Location</button>
+        </div>
+        <input type="hidden" id="f-lat" required />
+        <input type="hidden" id="f-lng" required />
+
+        <div class="form-field"><label>Unit / Organization Name *</label><input type="text" id="f-name" required /></div>
+        <div class="form-field">
+          <label>Stakeholder Type *</label>
+          <select id="f-type" required>
+            <option value="FPO / Cooperative">FPO / Cooperative</option>
+            <option value="CHC (Custom Hiring Centre)">CHC (Custom Hiring Centre)</option>
+            <option value="Private Agri-Biotech / Input Manufacturer">Private Agri-Biotech / Input Manufacturer</option>
+            <option value="Rural Enterprise / SHG">Rural Enterprise / SHG</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>State / UT *</label>
+          <select id="f-state" required>
+            <option value="Punjab">Punjab</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+          <option value="Ladakh">Ladakh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Rajasthan">Rajasthan</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Full Address (Village, Block, District) *</label><input type="text" id="f-address" required /></div>
+        <div class="form-field"><label>FPO / CHC Association</label><input type="text" id="f-fpo" placeholder="Optional" /></div>
+
+        <div class="form-field">
+          <label>Input Categories *</label>
+          <div class="checkbox-grid" id="f-categories">
+            <label><input type="checkbox" value="Composts & Solid Amendments"> Composts &amp; Solid Amendments</label>
+            <label><input type="checkbox" value="Natural Farming & Indigenous Cultures"> Natural Farming (Jeevamrit/Beejamrit)</label>
+            <label><input type="checkbox" value="Biofertilizers & Microbial Consortia"> Biofertilizers (Bio-NPKZ/VAM)</label>
+            <label><input type="checkbox" value="Biostimulants & Marine/Organic Extracts"> Biostimulants (Humic/Seaweed/Fish)</label>
+            <label><input type="checkbox" value="Soil Carbon & Moisture Conservation"> Biochar &amp; Organic Mulch</label>
+            <label><input type="checkbox" value="Lab-Tested Wood & Agri-Waste Ash"> Lab-Tested Wood / Agri-Waste Ash</label>
+            <label><input type="checkbox" value="Bio-Pesticides & Botanicals"> Bio-Pesticides &amp; Botanicals</label>
+            <label><input type="checkbox" value="Certified Seeds"> Certified Seeds</label>
+            <label><input type="checkbox" value="Micro-irrigation Equipment"> Micro-irrigation Equipment</label>
+            <label><input type="checkbox" value="Soil Testing Services"> Soil Testing Services</label>
+          </div>
+        </div>
+
+        <div class="form-field"><label>Specific Inputs Produced *</label><textarea id="f-inputs" rows="2" placeholder="e.g., Vermicompost, Microbe-charged Biochar..." required></textarea></div>
+        <div class="form-field">
+          <label>NPOP Compliance Status *</label>
+          <select id="f-npop" required>
+            <option value="Permitted (Annex 3(1))">Permitted (Annex 3)</option>
+            <option value="Restricted / Conditional">Restricted / Conditional (CB Approval / Lab Test)</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Certifications</label><input type="text" id="f-certs" placeholder="e.g., NPOP Attestation, PGS-India" /></div>
+        <div class="form-field"><label>Licensing / Lab Test Ref</label><input type="text" id="f-license" placeholder="FCO Reg No. / NABL Ash Lab Report" /></div>
+        <div class="form-field"><label>Annual Production Capacity *</label><input type="text" id="f-capacity" placeholder="e.g., 500 MT/yr Compost" required /></div>
+        <div class="form-field">
+          <label>Market Channels *</label>
+          <div class="checkbox-grid" id="f-channels">
+            <label><input type="checkbox" value="Self-marketing at production unit"> Self-marketing at unit</label>
+            <label><input type="checkbox" value="Local supply through FPO/CHC outlet"> Local FPO/CHC outlet</label>
+            <label><input type="checkbox" value="Distributor network"> Distributor network</label>
+            <label><input type="checkbox" value="E-commerce / ONDC"> E-commerce / ONDC</label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Approximate Operational Area Coverage (Acres) *</label>
+          <select id="f-area" required>
+            <option value="Less than 500 acres">Less than 500 acres</option>
+            <option value="500 to 2000 acres">500 to 2000 acres</option>
+            <option value="2001 to 5000 acres">2001 to 5000 acres</option>
+            <option value="More than 5000 acres">More than 5000 acres</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Contact Phone Number *</label><input type="tel" id="f-phone" required /></div>
+        <div class="form-field"><label>Email Address</label><input type="email" id="f-email" placeholder="Optional" /></div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Submit Unit for Verification</button>
+      </form>
+    </div>
   </div>
 
-  <!-- Leaflet & MarkerCluster JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
   <script>
-    // Initialize Map centered on Northern India
-    const map = L.map('map').setView([30.3, 77.2], 6);
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIGeeDSoXI4s1hflrLDYr9rynfXXr5noTNpqbt-FP4n9pbkgJJIx7GMPtCZCrNIkS1/exec";
 
+    const map = L.map('map').setView([30.3, 77.2], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
@@ -214,59 +283,67 @@
     const markersLayer = L.markerClusterGroup();
     map.addLayer(markersLayer);
 
-    // Fetch GeoJSON data
-    fetch('data/agri_inputs_hub.geojson')
-      .then(res => res.json())
-      .then(data => {
-        allFeatures = data.features || [];
-        renderMarkers(allFeatures);
-      })
-      .catch(err => console.error('Error loading GeoJSON:', err));
+    // Load static seed GeoJSON + live Approved units from Google Sheets
+    async function loadAllData() {
+      try {
+        const seedRes = await fetch('data/agri_inputs_hub.geojson');
+        const seedData = await seedRes.json();
+        allFeatures = seedData.features || [];
+      } catch (err) {
+        console.error('Error loading seed GeoJSON:', err);
+      }
+
+      if (!APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        try {
+          const liveRes = await fetch(APPS_SCRIPT_URL);
+          const liveData = await liveRes.json();
+          if (liveData && liveData.features) {
+            allFeatures = allFeatures.concat(liveData.features);
+          }
+        } catch (err) {
+          console.warn('Could not load live Google Sheets data:', err);
+        }
+      }
+
+      renderMarkers(allFeatures);
+    }
+
+    loadAllData();
 
     function createCustomMarker(feature, latlng) {
       const isRestricted = feature.properties.npop_compliance.toLowerCase().includes('restricted');
-      const color = isRestricted ? '#ed6c02' : '#2e7d32';
       return L.circleMarker(latlng, {
-        radius: 8,
-        fillColor: color,
-        color: '#ffffff',
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.9
+        radius: 8, fillColor: isRestricted ? '#ed6c02' : '#2e7d32',
+        color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.9
       });
     }
 
     function buildPopup(p) {
       const isRestricted = p.npop_compliance.toLowerCase().includes('restricted');
-      const badgeClass = isRestricted ? 'badge-restricted' : 'badge-permitted';
       return `
         <div class="popup-card">
           <h3>${p.name}</h3>
-          <span class="badge ${badgeClass}">${p.npop_compliance}</span>
+          <span class="badge ${isRestricted ? 'badge-restricted' : 'badge-permitted'}">${p.npop_compliance}</span>
           <div class="popup-row"><strong>Type:</strong> ${p.stakeholder_type}</div>
-          <div class="popup-row"><strong>Location:</strong> ${p.address}, ${p.state} (${p.geo_precision})</div>
+          <div class="popup-row"><strong>Location:</strong> ${p.address}, ${p.state}</div>
           <div class="popup-row"><strong>FPO/CHC:</strong> ${p.fpo_chc_association || 'Independent'}</div>
           <div class="popup-row"><strong>Inputs:</strong> ${p.specific_inputs.join(', ')}</div>
           <div class="popup-row"><strong>Capacity:</strong> ${p.production_capacity}</div>
+          ${p.operational_area ? `<div class="popup-row"><strong>Coverage:</strong> ${p.operational_area}</div>` : ""}
           <div class="popup-row"><strong>Certifications:</strong> ${p.certifications.join(', ')}</div>
           <div class="popup-row"><strong>Licensing:</strong> ${p.licensing.join(', ')}</div>
           <div class="popup-row"><strong>Channels:</strong> ${p.market_channels.join(', ')}</div>
           <div class="popup-row"><strong>Contact:</strong> ${p.contact}</div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderMarkers(features) {
       markersLayer.clearLayers();
       document.getElementById('unit-count').textContent = features.length;
-
       const geoJsonLayer = L.geoJSON({ type: 'FeatureCollection', features }, {
         pointToLayer: createCustomMarker,
-        onEachFeature: (feature, layer) => {
-          layer.bindPopup(buildPopup(feature.properties));
-        }
+        onEachFeature: (f, l) => l.bindPopup(buildPopup(f.properties))
       });
-
       markersLayer.addLayer(geoJsonLayer);
     }
 
@@ -279,24 +356,133 @@
 
       const filtered = allFeatures.filter(f => {
         const p = f.properties;
-        const matchSearch = !search ||
-          p.name.toLowerCase().includes(search) ||
+        const matchSearch = !search || p.name.toLowerCase().includes(search) ||
           p.address.toLowerCase().includes(search) ||
           p.specific_inputs.some(i => i.toLowerCase().includes(search));
-
-        const matchState = state === 'ALL' || p.state === state;
-        const matchCategory = category === 'ALL' || p.input_categories.includes(category);
-        const matchNpop = npop === 'ALL' || p.npop_compliance.toLowerCase().includes(npop.toLowerCase());
-        const matchChannel = channel === 'ALL' || p.market_channels.includes(channel);
-
-        return matchSearch && matchState && matchCategory && matchNpop && matchChannel;
+        return matchSearch &&
+          (state === 'ALL' || p.state === state) &&
+          (category === 'ALL' || p.input_categories.includes(category)) &&
+          (npop === 'ALL' || p.npop_compliance.toLowerCase().includes(npop.toLowerCase())) &&
+          (channel === 'ALL' || p.market_channels.includes(channel));
       });
-
       renderMarkers(filtered);
     }
 
     ['search-input', 'state-filter', 'category-filter', 'npop-filter', 'channel-filter']
       .forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
+
+    // Drawer & Pin-Drop Logic
+    let drawerOpen = false;
+    let userPin = null;
+
+    function openDrawer() {
+      drawerOpen = true;
+      document.getElementById('reg-drawer').classList.add('open');
+      map.getContainer().style.cursor = 'crosshair';
+    }
+
+    function closeDrawer() {
+      drawerOpen = false;
+      document.getElementById('reg-drawer').classList.remove('open');
+      map.getContainer().style.cursor = '';
+      if (userPin) { map.removeLayer(userPin); userPin = null; }
+    }
+
+    function setPin(lat, lng) {
+      const fLat = parseFloat(lat).toFixed(5);
+      const fLng = parseFloat(lng).toFixed(5);
+      document.getElementById('f-lat').value = fLat;
+      document.getElementById('f-lng').value = fLng;
+      document.getElementById('pin-status').innerHTML = `✅ <strong>Location Pinned:</strong> (${fLat}, ${fLng}) — <em>Drag pin to adjust</em>`;
+      document.getElementById('pin-status').style.background = '#e8f5e9';
+      document.getElementById('pin-status').style.color = '#2e7d32';
+
+      if (userPin) map.removeLayer(userPin);
+      userPin = L.marker([fLat, fLng], { draggable: true }).addTo(map);
+      userPin.on('dragend', function(ev) {
+        const pos = ev.target.getLatLng();
+        setPin(pos.lat, pos.lng);
+      });
+    }
+
+    function useMyLocation() {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setPin(pos.coords.latitude, pos.coords.longitude);
+          map.setView([pos.coords.latitude, pos.coords.longitude], 13);
+        },
+        () => alert("Unable to retrieve your location. Please click directly on the map.")
+      );
+    }
+
+    map.on('click', function(e) {
+      if (!drawerOpen) return;
+      setPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    // Auto-open drawer if ?register=true is in URL
+    if (new URLSearchParams(window.location.search).get('register') === 'true') {
+      openDrawer();
+    }
+
+    document.getElementById('reg-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!document.getElementById('f-lat').value) {
+        alert("Please click on the map (or use GPS) to drop your unit's location pin first.");
+        return;
+      }
+      if (APPS_SCRIPT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        alert("Setup incomplete: Please paste your Google Apps Script Web App URL into map.html first.");
+        return;
+      }
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const getChecked = (id) => Array.from(document.querySelectorAll(`#${id} input:checked`)).map(c => c.value).join(', ');
+
+      const payload = {
+        name: document.getElementById('f-name').value,
+        stakeholder_type: document.getElementById('f-type').value,
+        state: document.getElementById('f-state').value,
+        address: document.getElementById('f-address').value,
+        lat: document.getElementById('f-lat').value,
+        lng: document.getElementById('f-lng').value,
+        fpo_chc: document.getElementById('f-fpo').value,
+        categories: getChecked('f-categories'),
+        specific_inputs: document.getElementById('f-inputs').value,
+        npop_compliance: document.getElementById('f-npop').value,
+        certifications: document.getElementById('f-certs').value,
+        licensing: document.getElementById('f-license').value,
+        capacity: document.getElementById('f-capacity').value,
+        operational_area: document.getElementById('f-area').value,
+        channels: getChecked('f-channels'),
+        phone: document.getElementById('f-phone').value,
+        email: document.getElementById('f-email').value
+      };
+
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        alert("Thank you! Your unit has been submitted for verification and will appear on the GIS Hub once approved.");
+        document.getElementById('reg-form').reset();
+        closeDrawer();
+      })
+      .catch(err => alert("Submission error: " + err))
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Submit Unit for Verification";
+      });
+    });
   </script>
 </body>
 </html>
