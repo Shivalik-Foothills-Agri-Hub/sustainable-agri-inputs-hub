@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sustainable Agri Inputs Hub GIS | Northern India</title>
+
+  <!-- Leaflet & MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #f57c00;
+      --bg: #f8faf9;
+      --border: #dce3de;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100vh; color: var(--text); background: var(--bg); }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 1000;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 600; }
+    header p { font-size: 0.8rem; opacity: 0.9; }
+    .header-actions a {
+      background: #fff;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .main-container { display: flex; flex: 1; overflow: hidden; }
+
+    aside {
+      width: 320px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #4b5563;
+      margin-bottom: 0.35rem;
+    }
+    .filter-group select, .filter-group input {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .stats-bar {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+    .legend {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      font-size: 0.82rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .dot-permitted { background: #2e7d32; }
+    .dot-restricted { background: #ed6c02; }
+
+    #map { flex: 1; height: 100%; }
+
+    /* Popup Styling */
+    .popup-card { font-size: 0.84rem; line-height: 1.45; max-width: 290px; }
+    .popup-card h3 { font-size: 0.98rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .badge-permitted { background: #e8f5e9; color: #2e7d32; }
+    .badge-restricted { background: #fff3e0; color: #e65100; }
+    .popup-row { margin-top: 0.3rem; }
+    .popup-row strong { color: #374151; }
+
+    @media (max-width: 768px) {
+      .main-container { flex-direction: column; }
+      aside { width: 100%; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Sustainable Agri Inputs Hub GIS</h1>
+      <p>Northern India (J&K, HP, PB, HR, UK, UP, RJ) • NPOP &amp; SAU/ICAR Referenced</p>
+    </div>
+    <div class="header-actions">
+      <a href="https://github.com/your-org/sustainable-agri-inputs-hub/issues/new/choose" target="_blank">+ Register Unit</a>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside>
+      <div class="stats-bar">
+        <span>Showing Units:</span>
+        <span id="unit-count">0</span>
+      </div>
+
+      <div class="filter-group">
+        <label for="search-input">Search Name / Input / District</label>
+        <input type="text" id="search-input" placeholder="e.g., Biochar, Jeevamrit, Ludhiana..." />
+      </div>
+
+      <div class="filter-group">
+        <label for="state-filter">State / UT</label>
+        <select id="state-filter">
+          <option value="ALL">All Northern India</option>
+          <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+          <option value="Himachal Pradesh">Himachal Pradesh</option>
+          <option value="Punjab">Punjab</option>
+          <option value="Haryana">Haryana</option>
+          <option value="Uttarakhand">Uttarakhand</option>
+          <option value="Uttar Pradesh">Uttar Pradesh</option>
+          <option value="Rajasthan">Rajasthan</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="category-filter">Input Category</label>
+        <select id="category-filter">
+          <option value="ALL">All Categories</option>
+          <option value="Composts & Solid Amendments">Composts &amp; Solid Amendments</option>
+          <option value="Natural Farming & Indigenous Cultures">Natural Farming &amp; Indigenous Cultures</option>
+          <option value="Biofertilizers & Microbial Consortia">Biofertilizers &amp; Microbial Consortia</option>
+          <option value="Biostimulants & Marine/Organic Extracts">Biostimulants &amp; Marine/Organic Extracts</option>
+          <option value="Soil Carbon & Moisture Conservation">Biochar &amp; Organic Mulch</option>
+          <option value="Lab-Tested Wood & Agri-Waste Ash">Lab-Tested Wood &amp; Agri-Waste Ash</option>
+          <option value="Bio-Pesticides & Botanicals">Bio-Pesticides &amp; Botanicals</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="npop-filter">NPOP Compliance Status</label>
+        <select id="npop-filter">
+          <option value="ALL">All Statuses</option>
+          <option value="Permitted">Permitted (Annex 3)</option>
+          <option value="Restricted">Restricted / Conditional</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="channel-filter">Market Channel</label>
+        <select id="channel-filter">
+          <option value="ALL">All Channels</option>
+          <option value="Self-marketing at production unit">Self-marketing at production unit</option>
+          <option value="Local supply through FPO/CHC outlet">Local supply through FPO/CHC outlet</option>
+          <option value="Distributor network">Distributor network</option>
+          <option value="E-commerce / ONDC">E-commerce / ONDC</option>
+        </select>
+      </div>
+
+      <div class="legend">
+        <strong>NPOP Status Legend</strong>
+        <div class="legend-item"><span class="dot dot-permitted"></span> Permitted (Standard Organic/Natural Use)</div>
+        <div class="legend-item"><span class="dot dot-restricted"></span> Restricted / Conditional (Requires CB Approval / Lab Test)</div>
+      </div>
+    </aside>
+
+    <div id="map"></div>
+  </div>
+
+  <!-- Leaflet & MarkerCluster JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <script>
+    // Initialize Map centered on Northern India
+    const map = L.map('map').setView([30.3, 77.2], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let allFeatures = [];
+    const markersLayer = L.markerClusterGroup();
+    map.addLayer(markersLayer);
+
+    // Fetch GeoJSON data
+    fetch('data/agri_inputs_hub.geojson')
+      .then(res => res.json())
+      .then(data => {
+        allFeatures = data.features || [];
+        renderMarkers(allFeatures);
+      })
+      .catch(err => console.error('Error loading GeoJSON:', err));
+
+    function createCustomMarker(feature, latlng) {
+      const isRestricted = feature.properties.npop_compliance.toLowerCase().includes('restricted');
+      const color = isRestricted ? '#ed6c02' : '#2e7d32';
+      return L.circleMarker(latlng, {
+        radius: 8,
+        fillColor: color,
+        color: '#ffffff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+      });
+    }
+
+    function buildPopup(p) {
+      const isRestricted = p.npop_compliance.toLowerCase().includes('restricted');
+      const badgeClass = isRestricted ? 'badge-restricted' : 'badge-permitted';
+      return `
+        <div class="popup-card">
+          <h3>${p.name}</h3>
+          <span class="badge ${badgeClass}">${p.npop_compliance}</span>
+          <div class="popup-row"><strong>Type:</strong> ${p.stakeholder_type}</div>
+          <div class="popup-row"><strong>Location:</strong> ${p.address}, ${p.state} (${p.geo_precision})</div>
+          <div class="popup-row"><strong>FPO/CHC:</strong> ${p.fpo_chc_association || 'Independent'}</div>
+          <div class="popup-row"><strong>Inputs:</strong> ${p.specific_inputs.join(', ')}</div>
+          <div class="popup-row"><strong>Capacity:</strong> ${p.production_capacity}</div>
+          <div class="popup-row"><strong>Certifications:</strong> ${p.certifications.join(', ')}</div>
+          <div class="popup-row"><strong>Licensing:</strong> ${p.licensing.join(', ')}</div>
+          <div class="popup-row"><strong>Channels:</strong> ${p.market_channels.join(', ')}</div>
+          <div class="popup-row"><strong>Contact:</strong> ${p.contact}</div>
+        </div>
+      `;
+    }
+
+    function renderMarkers(features) {
+      markersLayer.clearLayers();
+      document.getElementById('unit-count').textContent = features.length;
+
+      const geoJsonLayer = L.geoJSON({ type: 'FeatureCollection', features }, {
+        pointToLayer: createCustomMarker,
+        onEachFeature: (feature, layer) => {
+          layer.bindPopup(buildPopup(feature.properties));
+        }
+      });
+
+      markersLayer.addLayer(geoJsonLayer);
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('search-input').value.toLowerCase();
+      const state = document.getElementById('state-filter').value;
+      const category = document.getElementById('category-filter').value;
+      const npop = document.getElementById('npop-filter').value;
+      const channel = document.getElementById('channel-filter').value;
+
+      const filtered = allFeatures.filter(f => {
+        const p = f.properties;
+        const matchSearch = !search ||
+          p.name.toLowerCase().includes(search) ||
+          p.address.toLowerCase().includes(search) ||
+          p.specific_inputs.some(i => i.toLowerCase().includes(search));
+
+        const matchState = state === 'ALL' || p.state === state;
+        const matchCategory = category === 'ALL' || p.input_categories.includes(category);
+        const matchNpop = npop === 'ALL' || p.npop_compliance.toLowerCase().includes(npop.toLowerCase());
+        const matchChannel = channel === 'ALL' || p.market_channels.includes(channel);
+
+        return matchSearch && matchState && matchCategory && matchNpop && matchChannel;
+      });
+
+      renderMarkers(filtered);
+    }
+
+    ['search-input', 'state-filter', 'category-filter', 'npop-filter', 'channel-filter']
+      .forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
+  </script>
+</body>
+</html>
