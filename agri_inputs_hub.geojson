@@ -3,7 +3,13 @@
   "features": [
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [76.7794, 30.7333] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.7794,
+          30.7333
+        ]
+      },
       "properties": {
         "id": "SAIH-PB-001",
         "name": "Shivalik Bio-Inputs & FPO Unit",
@@ -23,8 +29,14 @@
         ],
         "npop_compliance": "Permitted (Annex 3(1))",
         "fpo_chc_association": "Shivalik Foothills Organic FPO / CHC",
-        "certifications": ["NPOP Input Attestation", "PGS-India"],
-        "licensing": ["FCO Reg. PB/BF/2025/104", "APEDA TraceNet"],
+        "certifications": [
+          "NPOP Input Attestation",
+          "PGS-India"
+        ],
+        "licensing": [
+          "FCO Reg. PB/BF/2025/104",
+          "APEDA TraceNet"
+        ],
         "production_capacity": "500 MT/yr Compost; 20,000 L/yr Bio-NPKZ",
         "market_channels": [
           "Self-marketing at production unit",
@@ -36,7 +48,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [77.1734, 31.1048] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.1734,
+          31.1048
+        ]
+      },
       "properties": {
         "id": "SAIH-HP-001",
         "name": "Himalayan Natural Farming & Ash Lab Unit",
@@ -56,8 +74,13 @@
         ],
         "npop_compliance": "Restricted / Conditional (Annex 3(1) - Heavy Metal Lab Report Required)",
         "fpo_chc_association": "Himachal Prakritik Kheti FPO",
-        "certifications": ["PGS-India", "SPNF Certified"],
-        "licensing": ["NABL Lab Batch Test #HP-ASH-2026"],
+        "certifications": [
+          "PGS-India",
+          "SPNF Certified"
+        ],
+        "licensing": [
+          "NABL Lab Batch Test #HP-ASH-2026"
+        ],
         "production_capacity": "120 MT/yr Lab-Tested Wood Ash; 15,000 L/yr Botanicals",
         "market_channels": [
           "Self-marketing at production unit",
@@ -68,7 +91,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [76.9905, 29.6857] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          76.9905,
+          29.6857
+        ]
+      },
       "properties": {
         "id": "SAIH-HR-001",
         "name": "Karnal Microbial & Decomposer Hub",
@@ -87,8 +116,13 @@
         ],
         "npop_compliance": "Permitted (Annex 3(1))",
         "fpo_chc_association": "Karnal Sustainable CHC",
-        "certifications": ["NPOP Input Attestation"],
-        "licensing": ["FCO Reg. HR/BF/2024/219", "ICAR-IARI Licensed"],
+        "certifications": [
+          "NPOP Input Attestation"
+        ],
+        "licensing": [
+          "FCO Reg. HR/BF/2024/219",
+          "ICAR-IARI Licensed"
+        ],
         "production_capacity": "800 MT/yr Poultry Compost; 50,000 L/yr Decomposer",
         "market_channels": [
           "Distributor network",
@@ -100,7 +134,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [74.7973, 34.0837] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.7973,
+          34.0837
+        ]
+      },
       "properties": {
         "id": "SAIH-JK-001",
         "name": "Kashmir Saffron & Apple Bio-Inputs",
@@ -119,8 +159,13 @@
         ],
         "npop_compliance": "Restricted / Conditional (Annex 3(1) & 3(2) - CB Approval)",
         "fpo_chc_association": "Pampore Organic Growers FPO",
-        "certifications": ["NPOP Input Attestation"],
-        "licensing": ["FCO Biostimulant Provisional Reg.", "CIBRC"],
+        "certifications": [
+          "NPOP Input Attestation"
+        ],
+        "licensing": [
+          "FCO Biostimulant Provisional Reg.",
+          "CIBRC"
+        ],
         "production_capacity": "30,000 L/yr Biostimulants; 10 MT/yr Bio-Pesticides",
         "market_channels": [
           "Local supply through FPO/CHC outlet",
@@ -131,7 +176,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [78.0322, 30.3165] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.0322,
+          30.3165
+        ]
+      },
       "properties": {
         "id": "SAIH-UK-001",
         "name": "Doon Valley Biochar & Mulch Collective",
@@ -150,8 +201,12 @@
         ],
         "npop_compliance": "Permitted (Annex 3(1))",
         "fpo_chc_association": "Doon Organic Farmers Federation",
-        "certifications": ["PGS-India"],
-        "licensing": ["State Organic Board Registered"],
+        "certifications": [
+          "PGS-India"
+        ],
+        "licensing": [
+          "State Organic Board Registered"
+        ],
         "production_capacity": "250 MT/yr Biochar; 400 MT/yr Organic Mulch",
         "market_channels": [
           "Self-marketing at production unit",
@@ -162,7 +217,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [77.7064, 28.9845] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.7064,
+          28.9845
+        ]
+      },
       "properties": {
         "id": "SAIH-UP-001",
         "name": "Western UP Sugarcane Ash & Compost Co-op",
@@ -180,8 +241,13 @@
         ],
         "npop_compliance": "Restricted / Conditional (Annex 3(1) - Heavy Metal Lab Report Required)",
         "fpo_chc_association": "Meerut Jaivik Kisan FPO",
-        "certifications": ["NPOP Input Attestation"],
-        "licensing": ["FCO Reg. UP/OC/2025/088", "NCONF Tested"],
+        "certifications": [
+          "NPOP Input Attestation"
+        ],
+        "licensing": [
+          "FCO Reg. UP/OC/2025/088",
+          "NCONF Tested"
+        ],
         "production_capacity": "1,200 MT/yr Pressmud Compost; 300 MT/yr Lab-Tested Ash",
         "market_channels": [
           "Self-marketing at production unit",
@@ -193,7 +259,13 @@
     },
     {
       "type": "Feature",
-      "geometry": { "type": "Point", "coordinates": [75.7873, 26.9124] },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.7873,
+          26.9124
+        ]
+      },
       "properties": {
         "id": "SAIH-RJ-001",
         "name": "Aravalli Fish Hydrolysate & Neem Cake Unit",
@@ -211,8 +283,12 @@
         ],
         "npop_compliance": "Permitted (Annex 3(1))",
         "fpo_chc_association": "Jaipur Arid-Zone Organic FPO",
-        "certifications": ["NPOP Input Attestation"],
-        "licensing": ["FCO Reg. RJ/OC/2025/312"],
+        "certifications": [
+          "NPOP Input Attestation"
+        ],
+        "licensing": [
+          "FCO Reg. RJ/OC/2025/312"
+        ],
         "production_capacity": "600 MT/yr De-oiled Cakes; 18,000 L/yr Fish Hydrolysate",
         "market_channels": [
           "Distributor network",
